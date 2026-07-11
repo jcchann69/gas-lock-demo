@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gas Lock — Lock the price. Beat the sign.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14171a;
+    --ink-soft:#1d2126;
+    --canopy:#f5f3ee;
+    --amber:#ffb627;
+    --teal:#00b8a9;
+    --red:#e8543e;
+    --steel:#8a94a6;
+    --steel-dim:#565f6c;
+    --line: rgba(245,243,238,0.10);
+    --display: 'Space Grotesk', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --body: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--ink); color:var(--canopy); font-family:var(--body); scroll-behavior:smooth;}
+  ::selection{background:var(--amber); color:var(--ink);}
+
+  a{color:inherit;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 28px;}
+
+  /* ---------- NAV ---------- */
+  nav{position:sticky; top:0; z-index:50; backdrop-filter:blur(10px); background:rgba(20,23,26,0.82); border-bottom:1px solid var(--line);}
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:64px;}
+  .brand{display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:700; font-size:19px; letter-spacing:-0.02em;}
+  .brand .dot{width:9px; height:9px; border-radius:50%; background:var(--teal); box-shadow:0 0 10px var(--teal);}
+  .navcta{font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; border:1px solid rgba(245,243,238,0.25); padding:9px 16px; border-radius:3px; transition:border-color .2s, background .2s;}
+  .navcta:hover{border-color:var(--amber); background:rgba(255,182,39,0.08);}
+
+  /* ---------- HERO ---------- */
+  header.hero{padding:88px 0 64px; position:relative; overflow:hidden;}
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--teal); margin-bottom:22px; display:flex; align-items:center; gap:10px;}
+  .eyebrow::before{content:''; width:22px; height:1px; background:var(--teal);}
+  h1{font-family:var(--display); font-weight:700; font-size:clamp(38px,6vw,64px); line-height:1.03; letter-spacing:-0.03em; max-width:820px;}
+  h1 .hl{color:var(--amber);}
+  .sub{font-size:18px; line-height:1.6; color:var(--steel); max-width:560px; margin-top:24px;}
+  .hero-ctas{display:flex; gap:14px; margin-top:36px; flex-wrap:wrap;}
+  .btn{font-family:var(--body); font-weight:600; font-size:14.5px; padding:14px 24px; border-radius:4px; border:none; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease;}
+  .btn-primary{background:var(--teal); color:var(--ink);}
+  .btn-primary:hover{transform:translateY(-1px); box-shadow:0 8px 24px rgba(0,184,169,0.25);}
+  .btn-ghost{background:transparent; color:var(--canopy); border:1px solid rgba(245,243,238,0.22);}
+  .btn-ghost:hover{border-color:var(--canopy);}
+
+  /* Live sign strip — the signature element */
+  .sign{margin-top:64px; border:1px solid var(--line); border-radius:8px; background:linear-gradient(180deg, #191c20, #121417); overflow:hidden;}
+  .sign-head{display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line);}
+  .sign-head span{font-family:var(--mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--steel-dim);}
+  .sign-body{display:flex; align-items:stretch; flex-wrap:wrap;}
+  .sign-col{flex:1; min-width:200px; padding:26px 24px; border-right:1px solid var(--line); position:relative;}
+  .sign-col:last-child{border-right:none;}
+  .sign-label{font-family:var(--mono); font-size:11px; color:var(--steel-dim); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px;}
+  .sign-price{font-family:var(--mono); font-weight:600; font-size:40px; letter-spacing:-0.01em;}
+  .price-rising{color:var(--amber);}
+  .price-rising::after{content:'▲'; font-size:14px; margin-left:8px; opacity:0.8;}
+  .price-locked{color:var(--teal);}
+  .lock-badge{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px; color:var(--teal); margin-top:10px; background:rgba(0,184,169,0.1); padding:5px 10px; border-radius:20px; width:fit-content;}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:96px 0;}
+  section.alt{background:var(--ink-soft); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .sec-head{max-width:640px; margin-bottom:56px;}
+  .sec-num{font-family:var(--mono); font-size:12px; color:var(--teal); letter-spacing:0.1em; margin-bottom:14px;}
+  h2{font-family:var(--display); font-weight:600; font-size:clamp(28px,3.6vw,38px); letter-spacing:-0.02em; line-height:1.15;}
+  .sec-sub{color:var(--steel); font-size:16px; line-height:1.6; margin-top:14px;}
+
+  /* ---------- STEPPER (how it works — real sequence, numbers earned) ---------- */
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  .step{background:var(--ink); padding:30px 24px;}
+  .step-n{font-family:var(--mono); font-size:13px; color:var(--amber); margin-bottom:18px;}
+  .step h3{font-family:var(--display); font-weight:600; font-size:17px; margin-bottom:10px;}
+  .step p{color:var(--steel); font-size:14px; line-height:1.55;}
+  @media (max-width:820px){.steps{grid-template-columns:1fr;}}
+
+  /* ---------- PHONE DEMO ---------- */
+  .demo-layout{display:grid; grid-template-columns:340px 1fr; gap:56px; align-items:center;}
+  @media (max-width:860px){.demo-layout{grid-template-columns:1fr; justify-items:center;}}
+
+  .phone{width:300px; height:620px; background:#0c0e10; border-radius:38px; border:1px solid #2a2e33; padding:14px; box-shadow:0 30px 80px rgba(0,0,0,0.5); position:relative;}
+  .phone-screen{width:100%; height:100%; background:var(--ink); border-radius:26px; overflow:hidden; position:relative; display:flex; flex-direction:column;}
+  .phone-notch{position:absolute; top:14px; left:50%; transform:translateX(-50%); width:80px; height:18px; background:#0c0e10; border-radius:10px; z-index:5;}
+  .screen-pad{padding:44px 18px 18px; flex:1; display:flex; flex-direction:column;}
+  .app-title{font-family:var(--display); font-weight:700; font-size:15px; margin-bottom:2px;}
+  .app-sub{font-family:var(--mono); font-size:10px; color:var(--steel-dim); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:16px;}
+
+  .station-card{border:1px solid var(--line); border-radius:10px; padding:13px 14px; margin-bottom:10px; cursor:pointer; transition:border-color .15s, background .15s;}
+  .station-card:hover{border-color:var(--teal);}
+  .station-top{display:flex; justify-content:space-between; align-items:center;}
+  .station-name{font-weight:600; font-size:13.5px;}
+  .station-dist{font-family:var(--mono); font-size:10.5px; color:var(--steel-dim); margin-top:2px;}
+  .station-price{font-family:var(--mono); font-weight:600; font-size:19px; color:var(--amber);}
+  .station-price small{font-size:10px; color:var(--steel-dim); font-weight:400;}
+
+  .lock-btn{margin-top:auto; background:var(--teal); color:var(--ink); border:none; padding:14px; border-radius:8px; font-weight:600; font-size:13.5px; cursor:pointer; width:100%;}
+  .lock-btn:disabled{opacity:0.4; cursor:default;}
+
+  .confirm-price{font-family:var(--mono); font-size:52px; color:var(--teal); text-align:center; font-weight:600; margin:20px 0 6px;}
+  .confirm-label{text-align:center; font-family:var(--mono); font-size:10.5px; color:var(--steel-dim); text-transform:uppercase; letter-spacing:0.08em;}
+  .timer{text-align:center; font-family:var(--mono); font-size:14px; color:var(--amber); margin-top:18px; border:1px solid rgba(255,182,39,0.3); border-radius:8px; padding:10px; background:rgba(255,182,39,0.06);}
+
+  .qr-box{width:170px; height:170px; margin:18px auto; background:var(--canopy); border-radius:10px; display:flex; align-items:center; justify-content:center;}
+  .qr-box svg{width:82%; height:82%;}
+
+  .back-link{font-family:var(--mono); font-size:10.5px; color:var(--steel-dim); margin-bottom:14px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;}
+
+  .screen-hidden{display:none;}
+
+  .phone-col{display:flex; flex-direction:column; align-items:center; gap:16px;}
+  .view-toggle{display:flex; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; width:300px;}
+  .toggle-btn{flex:1; background:var(--ink-soft); color:var(--steel); border:none; padding:11px 0; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer; transition:background .15s, color .15s;}
+  .toggle-btn.active{background:var(--teal); color:var(--ink); font-weight:600;}
+
+  .owner-current{border:1px solid var(--line); border-radius:10px; padding:16px 16px 14px; margin:14px 0 22px;}
+  .owner-field{margin-bottom:16px;}
+  .owner-input{width:100%; margin-top:8px; background:var(--ink-soft); border:1px solid var(--line); border-radius:8px; padding:13px 14px; font-family:var(--mono); font-size:22px; color:var(--amber); font-weight:600;}
+  .owner-input:focus{outline:none; border-color:var(--teal);}
+  .owner-confirm{text-align:center; font-family:var(--mono); font-size:11.5px; color:var(--teal); margin-top:12px; opacity:0; transition:opacity .2s;}
+  .owner-confirm.show{opacity:1;}
+  .owner-note{color:var(--steel); font-size:12.5px; line-height:1.55; margin-top:auto; padding-top:18px;}
+
+  .demo-copy .kicker{font-family:var(--mono); font-size:11px; color:var(--teal); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:14px;}
+  .demo-copy h2{margin-bottom:16px;}
+  .demo-list{margin-top:24px; display:flex; flex-direction:column; gap:16px;}
+  .demo-list li{list-style:none; display:flex; gap:14px; align-items:flex-start;}
+  .demo-list .ic{width:26px; height:26px; border-radius:50%; background:rgba(0,184,169,0.12); color:var(--teal); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:12px; flex-shrink:0; margin-top:2px;}
+  .demo-list p{color:var(--steel); font-size:14.5px; line-height:1.55;}
+  .demo-list b{color:var(--canopy); font-weight:600;}
+
+  /* ---------- OWNER VALUE ---------- */
+  .value-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  @media (max-width:820px){.value-grid{grid-template-columns:1fr;}}
+  .value-card{border:1px solid var(--line); border-radius:10px; padding:28px 24px; background:var(--ink-soft);}
+  .value-card .vnum{font-family:var(--mono); font-size:28px; color:var(--amber); font-weight:600; margin-bottom:14px;}
+  .value-card h3{font-family:var(--display); font-size:16px; font-weight:600; margin-bottom:8px;}
+  .value-card p{font-size:13.5px; color:var(--steel); line-height:1.55;}
+
+  /* ---------- DASHBOARD MOCK ---------- */
+  .dash{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--ink-soft);}
+  .dash-head{padding:20px 24px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;}
+  .dash-head h3{font-family:var(--display); font-size:15px; font-weight:600;}
+  .dash-head span{font-family:var(--mono); font-size:11px; color:var(--steel-dim);}
+  .dash-stats{display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid var(--line);}
+  .dash-stat{padding:22px 24px; border-right:1px solid var(--line);}
+  .dash-stat:last-child{border-right:none;}
+  .dash-stat .n{font-family:var(--mono); font-size:26px; font-weight:600; color:var(--canopy);}
+  .dash-stat .l{font-family:var(--mono); font-size:10.5px; color:var(--steel-dim); text-transform:uppercase; letter-spacing:0.06em; margin-top:6px;}
+  @media (max-width:700px){.dash-stats{grid-template-columns:repeat(2,1fr);}}
+  .bars{padding:24px; display:flex; align-items:flex-end; gap:8px; height:120px;}
+  .bar{flex:1; background:linear-gradient(180deg, var(--teal), rgba(0,184,169,0.25)); border-radius:3px 3px 0 0;}
+
+  /* ---------- CTA FOOT ---------- */
+  .foot-cta{padding:100px 0; text-align:center;}
+  .foot-cta h2{max-width:600px; margin:0 auto 18px;}
+  .foot-cta p{color:var(--steel); max-width:480px; margin:0 auto 32px; font-size:16px; line-height:1.6;}
+  footer{border-top:1px solid var(--line); padding:32px 0; text-align:center;}
+  footer p{font-family:var(--mono); font-size:11.5px; color:var(--steel-dim);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>GAS LOCK</div>
+    <a href="#pilot" class="navcta">Request a pilot</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Prototype walkthrough for station owners</div>
+    <h1>Lock the price.<br>Beat the <span class="hl">sign</span>.</h1>
+    <p class="sub">Your sign shows a price. By the time a driver pulls in, it may have already changed. Gas Lock lets a driver reserve today's price for a few minutes and pay it at your register — no hardware, no integration, no cost to run.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Try the app flow</button>
+      <a href="#pilot" class="btn btn-ghost" style="display:inline-flex; align-items:center;">See the pilot offer</a>
+    </div>
+
+    <div class="sign">
+      <div class="sign-head"><span>Live at Fuel &amp; Go — Market St</span><span>Updated 12s ago</span></div>
+      <div class="sign-body">
+        <div class="sign-col">
+          <div class="sign-label">Sign price</div>
+          <div class="sign-price price-rising">$3.49</div>
+        </div>
+        <div class="sign-col">
+          <div class="sign-label">Locked by driver, 2:14pm</div>
+          <div class="sign-price price-locked">$3.41</div>
+          <div class="lock-badge">🔒 Honored at register</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">HOW A LOCK MOVES THROUGH YOUR STATION</div>
+      <h2>Four steps, no new equipment at the pump.</h2>
+      <p class="sec-sub">This is the actual sequence a driver and your cashier go through — nothing skipped, nothing hidden.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">01</div>
+        <h3>Driver locks your price</h3>
+        <p>They see your current price in the app and reserve it for 15 minutes with a small non-refundable fee — paid to us, not you.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">02</div>
+        <h3>App shows a QR code</h3>
+        <p>The screen displays the locked price, a countdown, and a one-time code tied to that driver and that visit.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">03</div>
+        <h3>Cashier checks the code</h3>
+        <p>Scan it or type it into a lookup page on any browser. It shows valid, price, and time remaining — nothing to install.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">04</div>
+        <h3>You ring up that price</h3>
+        <p>Same as any manual price override you already do today. The code is marked used and can't be shown again.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap demo-layout">
+    <div class="phone-col">
+    <div class="view-toggle">
+      <button class="toggle-btn active" id="toggleDriver" onclick="setView('driver')">Driver view</button>
+      <button class="toggle-btn" id="toggleOwner" onclick="setView('owner')">Owner view</button>
+    </div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+
+        <!-- SCREEN 1: Station list -->
+        <div class="screen-pad" id="screen1">
+          <div class="app-title">Nearby stations</div>
+          <div class="app-sub">Sorted by price · live</div>
+
+          <div class="station-card" onclick="goLock('Fuel &amp; Go — Market St', '0.4 mi', '3.41')">
+            <div class="station-top">
+              <div>
+                <div class="station-name">Fuel & Go — Market St</div>
+                <div class="station-dist">0.4 mi · updated 12s ago</div>
+              </div>
+              <div class="station-price">$3.41<br><small>/gal</small></div>
+            </div>
+          </div>
+
+          <div class="station-card" onclick="goLock('Coastal Fuel — 5th Ave', '0.9 mi', '3.47')">
+            <div class="station-top">
+              <div>
+                <div class="station-name">Coastal Fuel — 5th Ave</div>
+                <div class="station-dist">0.9 mi · updated 41s ago</div>
+              </div>
+              <div class="station-price">$3.47<br><small>/gal</small></div>
+            </div>
+          </div>
+
+          <div class="station-card" onclick="goLock('Route 9 Stop', '1.3 mi', '3.52')">
+            <div class="station-top">
+              <div>
+                <div class="station-name">Route 9 Stop</div>
+                <div class="station-dist">1.3 mi · updated 1m ago</div>
+              </div>
+              <div class="station-price">$3.52<br><small>/gal</small></div>
+            </div>
+          </div>
+
+          <button class="lock-btn" disabled style="margin-top:12px; background:transparent; border:1px solid var(--line); color:var(--steel-dim);">Tap a station to lock its price</button>
+        </div>
+
+        <!-- SCREEN 2: Confirm lock -->
+        <div class="screen-pad screen-hidden" id="screen2">
+          <div class="back-link" onclick="goBack('screen2','screen1')">← back</div>
+          <div class="app-title" id="lockStationName">Fuel & Go — Market St</div>
+          <div class="app-sub" id="lockStationDist">0.4 mi</div>
+
+          <div class="confirm-price" id="lockPrice">$3.41</div>
+          <div class="confirm-label">Price locked for 15:00</div>
+
+          <div class="timer" id="timerText">14:58 remaining · redeem at register</div>
+
+          <button class="lock-btn" style="margin-top:22px;" onclick="goQR()">Show QR to cashier</button>
+        </div>
+
+        <!-- SCREEN 3: QR redeem -->
+        <div class="screen-pad screen-hidden" id="screen3" style="align-items:center; text-align:center;">
+          <div class="back-link" style="align-self:flex-start;" onclick="goBack('screen3','screen2')">← back</div>
+          <div class="app-title">Show this to the cashier</div>
+          <div class="app-sub">One-time code · single use</div>
+
+          <div class="qr-box">
+            <svg viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg" fill="#14171a">
+              <rect x="0" y="0" width="7" height="7"/><rect x="1" y="1" width="5" height="5" fill="#f5f3ee"/><rect x="2" y="2" width="3" height="3"/>
+              <rect x="22" y="0" width="7" height="7"/><rect x="23" y="1" width="5" height="5" fill="#f5f3ee"/><rect x="24" y="2" width="3" height="3"/>
+              <rect x="0" y="22" width="7" height="7"/><rect x="1" y="23" width="5" height="5" fill="#f5f3ee"/><rect x="2" y="24" width="3" height="3"/>
+              <rect x="9" y="0" width="2" height="2"/><rect x="12" y="0" width="2" height="2"/><rect x="16" y="0" width="2" height="2"/>
+              <rect x="9" y="3" width="2" height="2"/><rect x="14" y="3" width="2" height="2"/><rect x="18" y="3" width="2" height="2"/>
+              <rect x="9" y="9" width="2" height="2"/><rect x="12" y="9" width="2" height="2"/><rect x="15" y="9" width="2" height="2"/><rect x="18" y="9" width="2" height="2"/><rect x="22" y="9" width="2" height="2"/><rect x="25" y="9" width="2" height="2"/>
+              <rect x="9" y="12" width="2" height="2"/><rect x="13" y="12" width="2" height="2"/><rect x="17" y="12" width="2" height="2"/><rect x="20" y="12" width="2" height="2"/><rect x="24" y="12" width="2" height="2"/>
+              <rect x="0" y="9" width="2" height="2"/><rect x="0" y="12" width="2" height="2"/><rect x="0" y="15" width="2" height="2"/><rect x="0" y="18" width="2" height="2"/>
+              <rect x="9" y="15" width="2" height="2"/><rect x="12" y="15" width="2" height="2"/><rect x="16" y="15" width="2" height="2"/><rect x="20" y="15" width="2" height="2"/><rect x="23" y="15" width="2" height="2"/><rect x="26" y="15" width="2" height="2"/>
+              <rect x="9" y="18" width="2" height="2"/><rect x="14" y="18" width="2" height="2"/><rect x="18" y="18" width="2" height="2"/><rect x="22" y="18" width="2" height="2"/><rect x="25" y="18" width="2" height="2"/>
+              <rect x="9" y="22" width="2" height="2"/><rect x="12" y="22" width="2" height="2"/><rect x="16" y="22" width="2" height="2"/><rect x="20" y="22" width="2" height="2"/><rect x="24" y="22" width="2" height="2"/><rect x="27" y="22" width="2" height="2"/>
+              <rect x="9" y="25" width="2" height="2"/><rect x="13" y="25" width="2" height="2"/><rect x="17" y="25" width="2" height="2"/><rect x="21" y="25" width="2" height="2"/><rect x="25" y="25" width="2" height="2"/>
+            </svg>
+          </div>
+
+          <div style="font-family:var(--mono); font-size:22px; color:var(--teal); font-weight:600;" id="qrPrice">$3.41 / gal</div>
+          <div class="lock-badge" style="margin:10px auto 0;">🔒 Valid · not yet redeemed</div>
+          <button class="lock-btn" style="margin-top:24px;" onclick="goRedeemed()">Simulate cashier scan</button>
+        </div>
+
+        <!-- SCREEN 4: Redeemed -->
+        <div class="screen-pad screen-hidden" id="screen4" style="align-items:center; justify-content:center; text-align:center;">
+          <div style="width:56px; height:56px; border-radius:50%; background:rgba(0,184,169,0.12); display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--teal); margin-bottom:18px;">✓</div>
+          <div class="app-title">Redeemed</div>
+          <div class="app-sub">Code used · cannot be shown again</div>
+          <div class="confirm-price" style="margin-top:20px;">$3.41</div>
+          <div class="confirm-label">Charged at register</div>
+          <button class="lock-btn" style="margin-top:28px; background:transparent; border:1px solid var(--line); color:var(--canopy);" onclick="resetDemo()">Start over</button>
+        </div>
+
+        <!-- SCREEN 5: Owner update -->
+        <div class="screen-pad screen-hidden" id="screenOwner">
+          <div class="app-title">Update today's price</div>
+          <div class="app-sub">Fuel & Go — Market St</div>
+
+          <div class="owner-current">
+            <div class="sign-label">Currently showing</div>
+            <div class="sign-price price-locked" id="ownerCurrentPrice">$3.41</div>
+            <div class="station-dist">Last updated 2h 14m ago</div>
+          </div>
+
+          <div class="owner-field">
+            <label class="sign-label" for="ownerInput">New price per gallon</label>
+            <input id="ownerInput" class="owner-input" type="text" inputmode="decimal" placeholder="3.45" value="3.45">
+          </div>
+
+          <button class="lock-btn" onclick="updateOwnerPrice()">Update price</button>
+          <div class="owner-confirm" id="ownerConfirm">Updated · now live in the app</div>
+
+          <p class="owner-note">This is the whole task. Same number you'd put on your sign — takes about ten seconds, once or twice a day.</p>
+        </div>
+
+      </div>
+    </div>
+    </div>
+
+    <div class="demo-copy">
+      <div class="kicker">Walk through it yourself</div>
+      <h2>This is the entire loop your cashier will see.</h2>
+      <p class="sec-sub">Tap through the phone on the left in the order a real driver would — pick a station, lock the price, get a code, and simulate the redemption. Nothing here touches your pumps or your POS.</p>
+      <ul class="demo-list">
+        <li><span class="ic">1</span><p><b>No new hardware.</b> The cashier lookup works in any browser — a tablet, a phone, or your existing register terminal.</p></li>
+        <li><span class="ic">2</span><p><b>You control the price.</b> Gas Lock only ever shows the price you've listed — it never negotiates or discounts on your behalf.</p></li>
+        <li><span class="ic">3</span><p><b>Codes expire.</b> A lock that isn't redeemed in 15 minutes voids automatically. Nothing lingers as a liability.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">WHAT IT DOES FOR YOUR STATION</div>
+      <h2>The pitch, from your side of the counter.</h2>
+    </div>
+    <div class="value-grid">
+      <div class="value-card">
+        <div class="vnum">$0</div>
+        <h3>Cost to run</h3>
+        <p>No integration fee, no hardware, no subscription during the pilot. The lock fee is paid by the driver to us, not deducted from your sale.</p>
+      </div>
+      <div class="value-card">
+        <div class="vnum">15m</div>
+        <h3>Window you control</h3>
+        <p>You can cap how many locks are active per hour, so a busy pump never gets overwhelmed by reservations you didn't plan for.</p>
+      </div>
+      <div class="value-card">
+        <div class="vnum">1</div>
+        <h3>Extra step for staff</h3>
+        <p>Check a code, ring up a price — the same manual override your team already does for any promotion or price match.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">WHAT YOU'D SEE</div>
+      <h2>A simple dashboard, not a black box.</h2>
+      <p class="sec-sub">Every pilot station gets a read on how many locks turned into real fill-ups — sample data shown below.</p>
+    </div>
+    <div class="dash">
+      <div class="dash-head">
+        <h3>Fuel & Go — Market St</h3>
+        <span>LAST 7 DAYS</span>
+      </div>
+      <div class="dash-stats">
+        <div class="dash-stat"><div class="n">142</div><div class="l">Locks created</div></div>
+        <div class="dash-stat"><div class="n">119</div><div class="l">Redeemed</div></div>
+        <div class="dash-stat"><div class="n">84%</div><div class="l">Redemption rate</div></div>
+        <div class="dash-stat"><div class="n">$0</div><div class="l">Cost to station</div></div>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+</section>
+
+<section class="foot-cta alt" id="pilot">
+  <div class="wrap">
+    <div class="sec-num" style="text-align:center;">30-DAY PILOT</div>
+    <h2>Try it at one register for a month.</h2>
+    <p>No setup fee, no contract, no changes to your pumps. If it doesn't bring in redemptions worth your team's time, you walk away.</p>
+    <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+      <a href="mailto:jcchann12345@gmail.com" class="btn btn-primary" style="text-decoration:none; display:inline-block;">Email jcchann12345@gmail.com</a>
+      <a href="tel:5164355144" class="btn btn-ghost" style="text-decoration:none; display:inline-block;">Call 516-435-5144</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>GAS LOCK — PROTOTYPE FOR OWNER WALKTHROUGHS · NOT A LIVE PRODUCT</p>
+</footer>
+
+<script>
+  function goLock(name, dist, price){
+    document.getElementById('lockStationName').textContent = name;
+    document.getElementById('lockStationDist').textContent = dist;
+    document.getElementById('lockPrice').textContent = '$' + price;
+    document.getElementById('qrPrice').textContent = '$' + price + ' / gal';
+    show('screen2');
+    startTimer();
+  }
+  function goQR(){ show('screen3'); }
+  function goRedeemed(){ show('screen4'); }
+  function goBack(from, to){ show(to); }
+  function resetDemo(){ show('screen1'); }
+  function show(id){
+    ['screen1','screen2','screen3','screen4','screenOwner'].forEach(s=>{
+      document.getElementById(s).classList.toggle('screen-hidden', s !== id);
+    });
+  }
+
+  function setView(view){
+    document.getElementById('toggleDriver').classList.toggle('active', view === 'driver');
+    document.getElementById('toggleOwner').classList.toggle('active', view === 'owner');
+    show(view === 'driver' ? 'screen1' : 'screenOwner');
+  }
+
+  function updateOwnerPrice(){
+    const val = document.getElementById('ownerInput').value || '3.45';
+    document.getElementById('ownerCurrentPrice').textContent = '$' + val;
+    const confirmEl = document.getElementById('ownerConfirm');
+    confirmEl.classList.add('show');
+    setTimeout(()=> confirmEl.classList.remove('show'), 2200);
+  }
+
+  let timerInterval;
+  function startTimer(){
+    clearInterval(timerInterval);
+    let seconds = 898;
+    const el = document.getElementById('timerText');
+    timerInterval = setInterval(()=>{
+      seconds--;
+      if(seconds <= 0){ clearInterval(timerInterval); return; }
+      const m = Math.floor(seconds/60), s = seconds%60;
+      el.textContent = m + ':' + String(s).padStart(2,'0') + ' remaining · redeem at register';
+    }, 1000);
+  }
+
+  // dashboard bars
+  const barsEl = document.getElementById('bars');
+  [12,18,9,22,15,26,19].forEach(v=>{
+    const b = document.createElement('div');
+    b.className = 'bar';
+    b.style.height = (v/26*100) + '%';
+    barsEl.appendChild(b);
+  });
+</script>
+
+</body>
+</html>
